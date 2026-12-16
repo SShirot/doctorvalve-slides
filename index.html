@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DoctorValve – Ra mắt cho team Valve</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   THEME – "Phòng điều khiển"
+   Đổi màu / chữ toàn bộ deck ở đây
+   =========================================== */
+:root {
+    --stage-bg: #05080c;
+    --slide-bg: #0b1118;
+    --panel: #111a24;
+    --panel-2: #162231;
+    --line: rgba(120, 170, 210, 0.16);
+    --grid: rgba(120, 170, 210, 0.06);
+    --text: #e9eef2;
+    --muted: #9fb3c4;
+    --dim: #6c8193;
+    --accent: #ff6a13;            /* cam an toàn */
+    --accent-soft: rgba(255, 106, 19, 0.14);
+    --ne-f: #ff5a5a;  --ne-c: #ffb020;  --ne-s: #ffd84d;  --ne-m: #5cb8ff;  --ne-ok: #4fd08a;
+    --font-display: 'Barlow Condensed', sans-serif;
+    --font-body: 'Be Vietnam Pro', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES (viewport-base.css)
+   =========================================== */
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-viewport { position: fixed; inset: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: var(--slide-bg, #fff); }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; display: block; visibility: hidden; opacity: 0; pointer-events: none; background: var(--slide-bg, #fff); }
+.slide.active, .slide.visible { visibility: visible; opacity: 1; pointer-events: auto; z-index: 1; }
+img, video, canvas, svg { max-width: 100%; max-height: 100%; }
+.deck-controls { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 1000; }
+@media print {
+    html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+    .deck-viewport { position: static; overflow: visible; background: #fff; }
+    .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+    .slide { position: relative; display: block !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; width: 1920px; height: 1080px; break-after: page; page-break-after: always; }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .deck-controls { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+}
+
+/* ===========================================
+   SLIDE TRANSITION – mờ dần + phóng nhẹ
+   =========================================== */
+.slide { transition: opacity .7s var(--ease), visibility 0s linear .7s, transform .9s var(--ease); transform: scale(1.015); font-family: var(--font-body); color: var(--text); }
+.slide.active { transition: opacity .7s var(--ease), visibility 0s, transform .9s var(--ease); transform: scale(1); }
+
+/* Lưới kỹ thuật mờ trên mọi slide */
+.slide::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 48px 48px; }
+
+/* ===========================================
+   REVEAL – các phần tử hiện lần lượt (--d = thứ tự)
+   =========================================== */
+.reveal { opacity: 0; transform: translateY(34px); transition: opacity .8s var(--ease), transform .9s var(--ease); transition-delay: calc(var(--d, 0) * 110ms + 150ms); }
+.reveal.from-left { transform: translateX(-60px); }
+.reveal.from-right { transform: translateX(60px); }
+.reveal.zoom { transform: scale(.94); }
+.slide.visible .reveal { opacity: 1; transform: none; }
+
+/* ===========================================
+   CHROME – nhãn góc trên + số trang
+   =========================================== */
+.chrome { position: absolute; left: 128px; right: 128px; top: 72px; display: flex; justify-content: space-between; align-items: center; font: 500 22px var(--font-mono); letter-spacing: 3px; color: var(--muted); text-transform: uppercase; z-index: 3; }
+.chrome .who { display: flex; gap: 16px; align-items: center; }
+.chrome .who b { background: var(--accent); color: #0b1118; padding: 5px 12px; font-weight: 600; letter-spacing: 2px; }
+.chrome .pg { color: var(--dim); }
+.chrome .pg em { color: var(--text); font-style: normal; }
+
+/* ===========================================
+   TYPOGRAPHY
+   =========================================== */
+.kicker { font: 600 24px var(--font-mono); letter-spacing: 4px; color: var(--accent); text-transform: uppercase; }
+.h-xl { font: 800 200px/.86 var(--font-display); text-transform: uppercase; letter-spacing: -1px; }
+.h-l { font: 800 120px/.9 var(--font-display); text-transform: uppercase; }
+.h-m { font: 700 84px/.95 var(--font-display); text-transform: uppercase; }
+.h-s { font: 700 46px/1.05 var(--font-display); text-transform: uppercase; letter-spacing: .5px; }
+.lead { font: 500 36px/1.4 var(--font-body); color: #c9d4dc; }
+.body { font: 400 28px/1.5 var(--font-body); color: #c9d4dc; }
+.mono { font-family: var(--font-mono); }
+.accent { color: var(--accent); }
+.muted { color: var(--muted); }
+
+/* Khung nội dung chuẩn cho slide có tiêu đề */
+.frame { position: absolute; left: 128px; right: 128px; top: 150px; bottom: 112px; display: flex; flex-direction: column; gap: 36px; z-index: 2; }
+.title-row { display: flex; flex-direction: column; gap: 14px; }
+
+/* Bullet kiểu "đèn báo" */
+.points { display: flex; flex-direction: column; gap: 26px; list-style: none; }
+.points li { position: relative; padding-left: 44px; font: 500 32px/1.35 var(--font-body); color: var(--text); }
+.points li::before { content: ""; position: absolute; left: 4px; top: 15px; width: 14px; height: 14px; background: var(--accent); box-shadow: 0 0 0 6px var(--accent-soft); }
+.points li small { display: block; font: 400 25px/1.45 var(--font-body); color: var(--muted); margin-top: 6px; }
+
+/* Khung ảnh chụp màn hình (screenshot) */
+.shot { position: relative; background: #0e1620; border: 1px solid var(--line); padding: 14px; box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+.shot img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: top center; }
+.shot .bar { position: absolute; left: 14px; right: 14px; top: -34px; display: flex; gap: 10px; align-items: center; font: 500 20px var(--font-mono); color: var(--dim); letter-spacing: 2px; }
+.shot .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); display: inline-block; }
+/* Vạch quét cam chạy qua ảnh khi slide xuất hiện */
+.shot::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0; }
+.slide.visible .shot::after { animation: scan 2.4s .6s var(--ease) both; }
+@keyframes scan { 0% { top: 0; opacity: 0; } 15% { opacity: .9; } 100% { top: 100%; opacity: 0; } }
+
+/* Ghi chú chỉ vào ảnh */
+.callout { position: absolute; display: flex; gap: 14px; align-items: flex-start; background: rgba(11,17,24,.92); border: 1px solid var(--accent); padding: 16px 20px; font: 500 24px/1.35 var(--font-body); color: var(--text); max-width: 420px; z-index: 4; box-shadow: 0 16px 40px rgba(0,0,0,.5); }
+.callout b { font: 700 30px/1 var(--font-display); color: var(--accent); min-width: 28px; }
+
+/* Chip NE107 */
+.ne { display: inline-flex; gap: 12px; flex-wrap: wrap; }
+.ne span { font: 600 22px var(--font-mono); padding: 8px 16px; border: 1.5px solid; letter-spacing: 1px; }
+.ne .f { color: var(--ne-f); } .ne .c { color: var(--ne-c); } .ne .s { color: var(--ne-s); } .ne .m { color: var(--ne-m); } .ne .ok { color: var(--ne-ok); }
+
+/* ===========================================
+   SLIDE 1 – BÌA
+   =========================================== */
+.cover-bg { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; filter: grayscale(.3) brightness(.55) contrast(1.1); transform: scale(1.08); transition: transform 12s ease-out; }
+.slide.visible .cover-bg { transform: scale(1); }
+.cover-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,12,17,.96) 0%, rgba(8,12,17,.85) 42%, rgba(8,12,17,.12) 75%, rgba(8,12,17,.35) 100%); }
+.cover h1 { position: absolute; left: 120px; top: 250px; z-index: 2; }
+.cover h1 span { color: var(--accent); }
+.cover .sub { position: absolute; left: 128px; top: 660px; width: 1040px; z-index: 2; }
+.cover .ne { position: absolute; left: 128px; top: 880px; z-index: 2; }
+.cover .read { position: absolute; right: 128px; bottom: 112px; text-align: right; font: 500 22px var(--font-mono); color: var(--muted); letter-spacing: 2px; z-index: 2; }
+.cover .read strong { display: block; font: 700 110px/1 var(--font-display); color: var(--accent); letter-spacing: 0; }
+
+/* ===========================================
+   SLIDE 2 – CHƯƠNG TRÌNH
+   =========================================== */
+.agenda { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 40px; }
+.agenda .item { border-top: 2px solid var(--line); padding-top: 32px; display: flex; flex-direction: column; gap: 18px; position: relative; }
+.agenda .item::before { content: ""; position: absolute; left: 0; top: -2px; height: 2px; width: 0; background: var(--accent); transition: width 1.1s var(--ease); transition-delay: calc(var(--d) * 160ms + 400ms); }
+.slide.visible .agenda .item::before { width: 100%; }
+.agenda .n { font: 800 150px/.85 var(--font-display); color: var(--panel-2); -webkit-text-stroke: 2px var(--accent); }
+.agenda .t { font: 700 56px/1 var(--font-display); text-transform: uppercase; }
+.agenda .d { font: 400 27px/1.5 var(--font-body); color: var(--muted); }
+
+/* ===========================================
+   SLIDE 3 – HÔM NAY vs ĐÍCH ĐẾN
+   =========================================== */
+.versus { display: grid; grid-template-columns: 1fr 120px 1fr; align-items: stretch; flex: 1; }
+.versus .col { background: var(--panel); border: 1px solid var(--line); padding: 52px 56px; display: flex; flex-direction: column; gap: 26px; }
+.versus .col.goal { border-color: var(--accent); background: linear-gradient(160deg, rgba(255,106,19,.10), var(--panel) 60%); }
+.versus .arrow { display: flex; align-items: center; justify-content: center; }
+.versus .arrow svg { width: 90px; height: 90px; }
+.versus .arrow path { stroke: var(--accent); stroke-width: 3; fill: none; stroke-dasharray: 120; stroke-dashoffset: 120; transition: stroke-dashoffset 1.2s var(--ease) .9s; }
+.slide.visible .versus .arrow path { stroke-dashoffset: 0; }
+.versus .label { font: 600 22px var(--font-mono); letter-spacing: 4px; color: var(--muted); text-transform: uppercase; }
+.versus .col.goal .label { color: var(--accent); }
+.versus .big { font: 800 78px/.95 var(--font-display); text-transform: uppercase; }
+
+/* ===========================================
+   SLIDE 4 – HAI ĐIỀU BẮT BUỘC
+   =========================================== */
+.must { display: grid; grid-template-columns: 1fr 1fr 560px; gap: 32px; flex: 1; }
+.must .card { background: var(--panel); border: 1px solid var(--line); padding: 48px; display: flex; flex-direction: column; gap: 22px; position: relative; overflow: hidden; }
+.must .card .idx { font: 800 160px/.8 var(--font-display); color: var(--accent); }
+.must .card h3 { font: 700 58px/1 var(--font-display); text-transform: uppercase; }
+.must .card p { font: 400 27px/1.5 var(--font-body); color: var(--muted); }
+.must .card .stat { margin-top: auto; border-top: 1px solid var(--line); padding-top: 22px; font: 500 24px/1.4 var(--font-mono); color: var(--text); }
+.must .card .stat strong { font: 700 56px/1 var(--font-display); color: var(--accent); margin-right: 10px; }
+.must .photo { position: relative; overflow: hidden; border: 1px solid var(--line); }
+.must .photo img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.9); }
+.must .photo .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 22px; background: rgba(8,12,17,.85); font: 500 20px/1.4 var(--font-mono); color: var(--muted); letter-spacing: 1px; }
+.swd { display: flex; gap: 18px; align-items: center; font: 500 26px var(--font-body); color: var(--muted); }
+.swd .chip { font: 600 24px var(--font-mono); color: var(--text); border: 1.5px solid var(--accent); padding: 8px 18px; letter-spacing: 2px; }
+
+/* ===========================================
+   SLIDE 5 – VÒNG ĐỜI 1 VAN (sơ đồ)
+   =========================================== */
+.flow { position: relative; height: 640px; flex: none; margin-top: 10px; }
+.lanes { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(4, 160px); }
+.lane { border-top: 1px solid var(--line); display: flex; align-items: center; font: 600 18px var(--font-mono); letter-spacing: 2px; color: var(--dim); text-transform: uppercase; padding-left: 4px; }
+.lane:last-child { border-bottom: 1px solid var(--line); }
+.flow svg.links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.flow svg.links path { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.flow svg.links path.loop { stroke-dasharray: 8 10 !important; stroke-dashoffset: 0 !important; opacity: 0; transition: opacity 1s var(--ease) 2s; }
+.slide.visible .flow svg.links path.loop { opacity: .7; }
+.flow svg.links path { stroke-dasharray: 900; stroke-dashoffset: 900; transition: stroke-dashoffset 1.6s var(--ease); transition-delay: calc(var(--d) * 170ms + 500ms); }
+.slide.visible .flow svg.links path { stroke-dashoffset: 0; }
+.step { position: absolute; width: 165px; background: var(--panel); border: 1px solid var(--line); padding: 14px 14px; display: flex; flex-direction: column; gap: 6px; transform: translate(-50%, -50%) scale(.9); opacity: 0; transition: opacity .6s var(--ease), transform .7s var(--ease); transition-delay: calc(var(--d) * 170ms + 300ms); z-index: 2; }
+.slide.visible .step { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.step b { font: 600 20px var(--font-mono); color: var(--accent); letter-spacing: 2px; }
+.step span { font: 600 22px/1.2 var(--font-body); color: var(--text); }
+.step.hot { border-color: var(--accent); background: linear-gradient(160deg, rgba(255,106,19,.14), var(--panel) 70%); }
+
+/* ===========================================
+   SLIDE 6 / CHƯƠNG – nền ảnh mờ
+   =========================================== */
+.divider-bg { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; filter: brightness(.6) saturate(.9); transform: scale(1.06); transition: transform 10s ease-out; }
+.slide.visible .divider-bg { transform: scale(1); }
+.divider-shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8,12,17,.95) 5%, rgba(8,12,17,.35) 60%, rgba(8,12,17,.6) 100%); }
+.divider .content { position: absolute; left: 128px; bottom: 140px; width: 1400px; display: flex; flex-direction: column; gap: 26px; z-index: 2; }
+.divider .h-xl { font-size: 260px; }
+
+/* ===========================================
+   SLIDE NỘI DUNG + ẢNH (2 cột)
+   =========================================== */
+.split { display: grid; grid-template-columns: 600px 1fr; gap: 72px; flex: 1; align-items: start; }
+.split .text { display: flex; flex-direction: column; gap: 30px; padding-top: 10px; }
+.split .text .h-m { font-size: 72px; }
+.split .media { position: relative; height: 680px; margin-top: 34px; }
+.split .media .shot { height: 100%; }
+
+/* Điện thoại cho màn hiện trường */
+.phone { position: relative; width: 380px; height: 790px; border-radius: 52px; background: #05080c; border: 2px solid #26384a; padding: 16px; box-shadow: 0 40px 100px rgba(0,0,0,.6), 0 0 0 10px #0e1620; margin: 0 auto; }
+.phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 38px; display: block; }
+.phone::before { content: ""; position: absolute; top: 26px; left: 50%; width: 110px; height: 26px; margin-left: -55px; border-radius: 20px; background: #05080c; z-index: 2; }
+
+/* ===========================================
+   SLIDE CHẤM ĐIỂM – đồng hồ + phép tính
+   =========================================== */
+.score { display: grid; grid-template-columns: 640px 1fr; gap: 80px; flex: 1; align-items: center; }
+.gauge { position: relative; width: 600px; height: 600px; }
+.gauge svg { width: 600px; height: 600px; transform: rotate(135deg); }
+.gauge .track { fill: none; stroke: var(--panel-2); stroke-width: 34; stroke-dasharray: 1131 1508; }
+.gauge .val { fill: none; stroke: var(--accent); stroke-width: 34; stroke-linecap: butt; stroke-dasharray: 0 1508; transition: stroke-dasharray 2.6s var(--ease) .8s; }
+.gauge .num { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.gauge .num strong { font: 800 170px/1 var(--font-display); color: var(--text); }
+.gauge .num .lbl { font: 600 24px var(--font-mono); letter-spacing: 3px; color: var(--muted); }
+.gauge .badge { font: 700 30px var(--font-display); text-transform: uppercase; letter-spacing: 1px; padding: 6px 18px; background: var(--ne-c); color: #1a1206; margin-top: 10px; }
+.calc { display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--line); }
+.calc .row { display: grid; grid-template-columns: 150px 1fr 200px; gap: 24px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.calc .row .x { font: 700 44px var(--font-display); color: var(--accent); }
+.calc .row .w { font: 500 27px/1.3 var(--font-body); }
+.calc .row .w small { display: block; font: 500 21px var(--font-mono); color: var(--muted); letter-spacing: 1px; margin-top: 4px; }
+.calc .row .sev { justify-self: end; font: 600 20px var(--font-mono); letter-spacing: 1px; padding: 6px 12px; border: 1.5px solid; }
+.sev.dk { color: var(--ne-c); } .sev.nh { color: var(--ne-s); } .sev.gn { color: var(--ne-ok); } .sev.qt { color: var(--ne-f); }
+.calc .total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 22px; font: 600 26px var(--font-mono); color: var(--muted); letter-spacing: 2px; }
+.calc .total strong { font: 800 72px var(--font-display); color: var(--accent); letter-spacing: 0; }
+
+/* ===========================================
+   SLIDE 6 THANG
+   =========================================== */
+.scales { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; flex: 1; }
+.scale { background: var(--panel); border: 1px solid var(--line); padding: 34px 36px; display: flex; flex-direction: column; gap: 14px; position: relative; }
+.scale .role { position: absolute; right: 24px; top: 24px; font: 600 18px var(--font-mono); letter-spacing: 2px; padding: 5px 10px; text-transform: uppercase; }
+.role.make { background: var(--accent); color: #0b1118; }
+.role.is { border: 1.5px solid var(--accent); color: var(--accent); }
+.role.read { border: 1.5px solid var(--muted); color: var(--muted); }
+.role.side { border: 1.5px dashed var(--dim); color: var(--dim); }
+.scale h3 { font: 700 44px/1 var(--font-display); text-transform: uppercase; margin-top: 30px; }
+.scale .q { font: 500 25px/1.4 var(--font-body); color: var(--text); }
+.scale .v { font: 400 22px/1.5 var(--font-mono); color: var(--muted); margin-top: auto; }
+
+/* ===========================================
+   SLIDE HIỆN TRẠNG – con số đếm
+   =========================================== */
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.kpi { border-top: 2px solid var(--accent); padding-top: 26px; display: flex; flex-direction: column; gap: 12px; }
+.kpi strong { font: 800 140px/.9 var(--font-display); color: var(--text); }
+.kpi span { font: 500 26px/1.4 var(--font-body); color: var(--muted); }
+.status-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 30px; }
+.status-strip div { background: var(--panel); border: 1px solid var(--line); padding: 28px 32px; font: 500 27px/1.4 var(--font-body); }
+.status-strip div b { display: block; font: 600 20px var(--font-mono); color: var(--accent); letter-spacing: 3px; margin-bottom: 10px; text-transform: uppercase; }
+
+/* ===========================================
+   SLIDE VIỆC CẦN LÀM – bảng để team lead giao việc
+   =========================================== */
+.todo { display: flex; flex-direction: column; }
+.todo .tr { display: grid; grid-template-columns: 70px 520px 1fr 230px 170px; gap: 24px; align-items: start; padding: 15px 0; border-bottom: 1px solid var(--line); opacity: 0; transform: translateX(-24px); transition: opacity .6s var(--ease), transform .7s var(--ease); transition-delay: calc(var(--d) * 70ms + 300ms); }
+.slide.visible .todo .tr { opacity: 1; transform: none; }
+.todo .th { border-bottom: 2px solid var(--accent); padding-top: 0; font: 600 20px var(--font-mono); color: var(--muted); letter-spacing: 3px; text-transform: uppercase; }
+.todo .no { font: 700 34px/1 var(--font-display); color: var(--accent); }
+.todo .job { font: 600 26px/1.3 var(--font-body); color: var(--text); }
+.todo .job em { font: 600 15px var(--font-mono); font-style: normal; color: #0b1118; background: var(--accent); padding: 3px 8px; margin-left: 12px; letter-spacing: 1px; vertical-align: 4px; white-space: nowrap; }
+.todo .out { font: 400 23px/1.4 var(--font-body); color: var(--muted); }
+.todo .blank { height: 34px; border-bottom: 1.5px dashed var(--dim); }
+
+
+/* ===========================================
+   SLIDE SWD: CÓ GÌ, THIẾU GÌ
+   =========================================== */
+.gapgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; flex: 1; }
+.gap { background: var(--panel); border: 1px solid var(--line); padding: 34px 32px; display: flex; flex-direction: column; gap: 16px; }
+.gap .gh { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.gap h3 { font: 700 50px/1 var(--font-display); text-transform: uppercase; }
+.gap .st { font: 600 17px var(--font-mono); letter-spacing: 1px; padding: 5px 10px; white-space: nowrap; }
+.st.ok { color: #0b1118; background: var(--ne-ok); } .st.part { color: #1a1206; background: var(--ne-c); } .st.no { color: #fff; background: #d23c3c; }
+.gap .have { font: 500 24px/1.4 var(--font-body); color: var(--text); }
+.gap .have::before { content: "CÓ  "; font: 600 18px var(--font-mono); color: var(--ne-ok); letter-spacing: 2px; }
+.gap .miss { font: 400 23px/1.45 var(--font-body); color: var(--muted); }
+.gap .miss::before { content: "THIẾU  "; font: 600 18px var(--font-mono); color: var(--accent); letter-spacing: 2px; }
+.gap .meter { margin-top: auto; height: 10px; background: var(--panel-2); position: relative; overflow: hidden; }
+.gap .meter i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--accent); transition: width 1.6s var(--ease) .9s; }
+.slide.visible .gap .meter i { width: max(var(--w), 6px); }
+.gap .mval { font: 600 22px var(--font-mono); color: var(--text); letter-spacing: 1px; }
+.dev { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; border-top: 1px solid var(--line); padding-top: 26px; }
+.dev b { font: 600 20px var(--font-mono); letter-spacing: 3px; color: var(--accent); text-transform: uppercase; margin-right: 10px; }
+.dev span { font: 500 23px var(--font-body); padding: 8px 16px; background: var(--panel-2); border: 1px solid var(--line); }
+
+/* ===========================================
+   SLIDE CUỐI
+   =========================================== */
+.end h2 { position: absolute; left: 120px; top: 300px; z-index: 2; }
+.end .links { position: absolute; left: 128px; top: 640px; display: flex; flex-direction: column; gap: 20px; z-index: 2; }
+.end .links div { font: 500 30px var(--font-mono); color: var(--text); }
+.end .links div span { color: var(--muted); margin-right: 18px; }
+.end .credit { position: absolute; left: 128px; right: 128px; bottom: 72px; font: 400 18px/1.6 var(--font-mono); color: var(--dim); z-index: 2; }
+
+/* ===========================================
+   THANH TIẾN ĐỘ + NÚT (ngoài khung slide)
+   =========================================== */
+.progress { position: fixed; left: 0; bottom: 0; height: 4px; background: var(--accent); z-index: 1001; transition: width .6s var(--ease); }
+.hint { position: fixed; right: 20px; bottom: 14px; z-index: 1001; font: 500 12px var(--font-mono); color: #44576a; letter-spacing: 1px; }
+
+/* Chỉnh sửa tại chỗ (phím E) */
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle { position: fixed; top: 16px; left: 16px; z-index: 10001; opacity: 0; pointer-events: none; transition: opacity .3s ease; background: var(--accent); color: #0b1118; border: 0; font: 600 14px var(--font-mono); padding: 8px 12px; cursor: pointer; }
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+body.editing [contenteditable="true"] { outline: 1px dashed rgba(255,106,19,.6); outline-offset: 4px; }
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- ===================== 01 · BÌA ===================== -->
+<section class="slide cover active" data-title="Bìa">
+    <img class="cover-bg" src="assets/rig-vungtau.jpg" alt="Giàn khai thác dầu khí ngoài khơi Vũng Tàu lúc chạng vạng, có ngọn đuốc đang cháy">
+    <div class="cover-shade"></div>
+    <div class="chrome reveal" style="--d:0"><div class="who"><b>TTE</b> Team Valve · 17/12/2026</div><div class="pg"><em>01</em> / 18</div></div>
+    <h1 class="h-xl reveal" style="--d:1;font-size:230px">Doctor<span>Valve</span></h1>
+    <p class="sub lead reveal" style="--d:3">Sức khỏe từng van, nhìn là biết. Đi site có số liệu, về văn phòng có kết luận, gửi khách có báo cáo.</p>
+    <div class="ne reveal" style="--d:5"><span class="f">F HỎNG</span><span class="c">C KIỂM TRA</span><span class="s">S NGOÀI THÔNG SỐ</span><span class="m">M BẢO DƯỠNG</span><span class="ok">OK</span></div>
+    <div class="read reveal" style="--d:6">110-PSV-0201 · CHỈ SỐ<strong>58,9%</strong></div>
+</section>
+
+<!-- ===================== 02 · CHƯƠNG TRÌNH ===================== -->
+<section class="slide" data-title="Chương trình">
+    <div class="chrome"><div class="who"><b>TTE</b> Chương trình</div><div class="pg"><em>02</em> / 18</div></div>
+    <div class="frame">
+        <div class="title-row"><p class="kicker reveal" style="--d:0">Buổi hôm nay · 45 phút</p><h2 class="h-l reveal" style="--d:1">Ba phần, một mục tiêu</h2></div>
+        <div class="agenda">
+            <div class="item reveal" style="--d:2"><div class="n">01</div><div class="t">Vì sao làm</div><div class="d">Đang đi site khi khách gọi. Muốn chủ động, có số liệu từng van, và 2 điều bắt buộc: serial, kết quả lần thử trước.</div></div>
+            <div class="item reveal" style="--d:3"><div class="n">02</div><div class="t">Demo phần mềm</div><div class="d">Đi theo một van thật của NSRP: chuẩn bị, đi site, chấm điểm, case và báo giá, khách xem trên cổng.</div></div>
+            <div class="item reveal" style="--d:4"><div class="n">03</div><div class="t">Việc cần làm</div><div class="d">Một danh sách việc cho team Valve. Team lead giao người và hạn ngay sau buổi.</div></div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== 03 · HÔM NAY vs ĐÍCH ĐẾN ===================== -->
+<section class="slide" data-title="Vì sao">
+    <div class="chrome"><div class="who"><b>TTE</b> 01 · Vì sao làm</div><div class="pg"><em>03</em> / 18</div></div>
+    <div class="frame">
+        <div class="title-row"><p class="kicker reveal" style="--d:0">Cách làm hiện tại</p><h2 class="h-m reveal" style="--d:1">Từ “khách gọi mới đi” sang đi site chủ động</h2></div>
+        <div class="versus">
+            <div class="col reveal from-left" style="--d:2">
+                <p class="label">Hôm nay</p>
+                <p class="big">Khách gọi<br>mới đi site</p>
+                <ul class="points">
+                    <li>SWD làm tay sau mỗi chuyến<small>Thông tin van nằm rải trong file Excel từng khách</small></li>
+                    <li>Không biết van nào sắp có vấn đề<small>Kết quả lần thử trước khó tìm lại</small></li>
+                </ul>
+            </div>
+            <div class="arrow reveal" style="--d:3"><svg viewBox="0 0 90 90" aria-hidden="true"><path d="M10 45 H75 M55 25 L77 45 L55 65"/></svg></div>
+            <div class="col goal reveal from-right" style="--d:4">
+                <p class="label">Đích đến</p>
+                <p class="big">2–3 tháng<br>đi site một lần</p>
+                <ul class="points">
+                    <li>Mỗi chuyến cập nhật SWD vào một nơi<small>Serial · ảnh · trạng thái từng van</small></li>
+                    <li>Hệ thống chấm điểm, nhắc van cần xử lý<small>Đề xuất sửa chữa trước khi khách gọi</small></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== 04 · HAI ĐIỀU BẮT BUỘC ===================== -->
+<section class="slide" data-title="Hai điều bắt buộc">
+    <div class="chrome"><div class="who"><b>TTE</b> 01 · Vì sao làm</div><div class="pg"><em>04</em> / 18</div></div>
+    <div class="frame">
+        <div class="title-row"><p class="kicker reveal" style="--d:0">Không có thì dự án không chạy</p><h2 class="h-m reveal" style="--d:1">Hai thứ phải có cho mỗi van</h2></div>
+        <div class="must">
+            <div class="card reveal" style="--d:2">
+                <div class="idx">1</div>
+                <h3>Serial number</h3>
+                <p>Định danh duy nhất của van, đọc từ nameplate. Có serial mới tra được hãng, model, lịch sử sửa chữa và phụ tùng.</p>
+                <div class="stat" id="statSerial"><strong>793</strong>/ 1.174 van đang có serial · HPDQ 0 / 92</div>
+            </div>
+            <div class="card reveal" style="--d:3">
+                <div class="idx">2</div>
+                <h3>Kết quả lần thử trước</h3>
+                <p>Lần thử / kiểm tra gần nhất: ngày, kết quả, ai làm. Là mốc để so lần này tốt lên hay xấu đi.</p>
+                <div class="stat" id="statTest"><strong>1</strong>/ 33 PSV có ngày thử gần nhất</div>
+            </div>
+            <div class="photo reveal zoom" style="--d:4">
+                <img src="assets/control-valve.jpg" alt="Van điều khiển có actuator màng màu đỏ đặt trên sàn, thân van có ký hiệu đúc">
+                <div class="cap">SWD mỗi van cần: serial · ảnh · trạng thái</div>
+            </div>
+        </div>
+        <div class="swd reveal" style="--d:5">Trong SWD, phần quan trọng nhất:<span class="chip">SERIAL</span><span class="chip">ẢNH</span><span class="chip">TRẠNG THÁI</span></div>
+    </div>
+</section>
+
+<!-- ===================== 05 · VÒNG ĐỜI 1 VAN ===================== -->
+<section class="slide" data-title="Vòng đời">
+    <div class="chrome"><div class="who"><b>TTE</b> DoctorValve làm gì</div><div class="pg"><em>05</em> / 18</div></div>
+    <div class="frame">
+        <div class="title-row"><p class="kicker reveal" style="--d:0">Một vòng xử lý van</p><h2 class="h-m reveal" style="--d:1">4 bên, 8 bước, quay vòng</h2></div>
+        <div class="flow" id="flow">
+            <div class="lanes">
+                <div class="lane">Văn phòng TTE</div>
+                <div class="lane">Kỹ thuật viên</div>
+                <div class="lane">Hệ thống</div>
+                <div class="lane">Khách hàng</div>
+            </div>
+            <svg class="links" viewBox="0 0 1664 640" aria-hidden="true">
+                <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff6a13"/></marker></defs>
+                <path style="--d:1" d="M382 80 H392 V240 H400" marker-end="url(#arr)"/>
+                <path style="--d:2" d="M566 240 H574 V400 H584" marker-end="url(#arr)"/>
+                <path style="--d:3" d="M748 400 H758 V400 H766" marker-end="url(#arr)"/>
+                <path style="--d:4" d="M932 400 H940 V80 H950" marker-end="url(#arr)"/>
+                <path style="--d:5" d="M1114 80 H1124 V560 H1132" marker-end="url(#arr)"/>
+                <path style="--d:6" d="M1298 560 H1306 V80 H1316" marker-end="url(#arr)"/>
+                <path style="--d:7" d="M1480 80 H1490 V400 H1498" marker-end="url(#arr)"/>
+                <path style="--d:8" class="loop" d="M1581 352 V12 H300 V32" marker-end="url(#arr)"/>
+            </svg>
+            <div class="step" style="left:300px;top:80px;--d:0"><b>BƯỚC 0</b><span>Chuẩn bị hồ sơ, đợt, QR</span></div>
+            <div class="step" style="left:483px;top:240px;--d:1"><b>BƯỚC 1</b><span>Đi site, điền phiếu</span></div>
+            <div class="step" style="left:666px;top:400px;--d:2"><b>BƯỚC 2</b><span>Nhận file chẩn đoán</span></div>
+            <div class="step hot" style="left:849px;top:400px;--d:3"><b>BƯỚC 3</b><span>Tự chấm điểm</span></div>
+            <div class="step" style="left:1032px;top:80px;--d:4"><b>BƯỚC 4</b><span>Chẩn bệnh, case, báo giá</span></div>
+            <div class="step" style="left:1215px;top:560px;--d:5"><b>BƯỚC 5–6</b><span>Khách xem, duyệt</span></div>
+            <div class="step" style="left:1398px;top:80px;--d:6"><b>BƯỚC 7</b><span>Sửa, nghiệm thu</span></div>
+            <div class="step hot" style="left:1581px;top:400px;--d:7"><b>LẶP LẠI</b><span>Chấm lại, đợt sau</span></div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== 06 · CHƯƠNG DEMO ===================== -->
+<section class="slide divider" data-title="Demo">
+    <img class="divider-bg" src="assets/refinery-fog.jpg" alt="Nhà máy lọc dầu lên đèn trong sương đêm, phản chiếu trên mặt nước">
+    <div class="divider-shade"></div>
+    <div class="chrome"><div class="who"><b>TTE</b> 02 · Demo</div><div class="pg"><em>06</em> / 18</div></div>
+    <div class="content">
+        <p class="kicker reveal" style="--d:0">Phần 2</p>
+        <h2 class="h-xl reveal" style="--d:1">Demo</h2>
+        <p class="lead reveal" style="--d:2">Đi theo một van thật: <span class="accent mono">110-PSV-0201</span>, van an toàn phân xưởng 110, NSRP. Bản chạy thử tại demo.pgthang1991.io.vn</p>
+    </div>
+</section>
+
+<!-- ===================== 07 · BƯỚC 0 CHUẨN BỊ ===================== -->
+<section class="slide" data-title="Chuẩn bị">
+    <div class="chrome"><div class="who"><b>TTE</b> 02 · Demo · Bước 0</div><div class="pg"><em>07</em> / 18</div></div>
+    <div class="frame">
+        <div class="split">
+            <div class="text">
+                <p class="kicker reveal" style="--d:0">Văn phòng TTE · trước khi đi</p>
+                <h2 class="h-m reveal" style="--d:1">Chuẩn bị trong 1 buổi</h2>
+                <ul class="points">
+                    <li class="reveal" style="--d:2">Nhập danh mục van từ Excel của khách<small>Xem trước từng dòng, báo dòng thiếu tag trước khi ghi</small></li>
+                    <li class="reveal" style="--d:3">Tạo đợt kiểm tra theo site<small>Chọn van, KTV, thời gian; theo dõi tiến độ từng unit</small></li>
+                    <li class="reveal" style="--d:4">In nhãn QR dán tại van<small>Quét là mở đúng phiếu của van đó</small></li>
+                </ul>
+            </div>
+            <div class="media reveal from-right" style="--d:2">
+                <div class="shot"><div class="bar"><i></i><i></i><i></i> ĐỢT KIỂM TRA HC-2026-01</div><img src="assets/campaign.jpg" alt="Màn hình chi tiết đợt kiểm tra HC-2026-01 tại NSRP Complex: 2/2 van đã kiểm tra, chỉ số trung bình 79,5%"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== 08 · BƯỚC 1 ĐI SITE ===================== -->
+<section class="slide" data-title="Đi site">
+    <div class="chrome"><div class="who"><b>TTE</b> 02 · Demo · Bước 1</div><div class="pg"><em>08</em> / 18</div></div>
+    <div class="frame">
+        <div class="split" style="grid-template-columns: 860px 1fr;">
+            <div class="text">
+                <p class="kicker reveal" style="--d:0">Kỹ thuật viên · tại van</p>
+                <h2 class="h-m reveal" style="--d:1">Phiếu trên điện thoại</h2>
+                <ul class="points" id="fieldPoints">
+                    <li class="reveal" style="--d:2">Bấm chọn, ít gõ<small>Mỗi mục là vài nút: Không / Nhẹ / Nặng. Có nút “Tất cả hạng mục tốt”</small></li>
+                    <li class="reveal" style="--d:3">Thấy ngay chỉ số dự kiến<small>Đang bấm đã biết van rơi vào mức khẩn nào</small></li>
+                    <li class="reveal" style="--d:4">Chụp ảnh ngay tại từng mục<small>Ảnh gắn vào đúng van, đúng lần kiểm tra</small></li>
+                    <li class="reveal" style="--d:5">Mất sóng vẫn lưu<small>Phiếu giữ trên máy, có sóng thì tự gửi</small></li>
+                </ul>
+            </div>
+            <div class="reveal zoom" style="--d:3;margin-top:-20px"><div class="phone"><img src="assets/m-valve.jpg" alt="Phiếu kiểm tra hiện trường của van 110-PSV-0201 trên điện thoại, chỉ số dự kiến 58,9% mức Trung bình"></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== 09 · BƯỚC 3 CHẤM ĐIỂM ===================== -->
+<section class="slide" data-title="Chấm điểm">
+    <div class="chrome"><div class="who"><b>TTE</b> 02 · Demo · Bước 3</div><div class="pg"><em>09</em> / 18</div></div>
+    <div class="frame">
+        <div class="title-row"><p class="kicker reveal" style="--d:0">Hệ thống tự chấm · không ai phải bấm</p><h2 class="h-m reveal" style="--d:1">Bắt đầu từ 100, mỗi lỗi trừ một phần</h2></div>
+        <div class="score">
+            <div class="gauge reveal zoom" style="--d:2">
+                <svg viewBox="0 0 600 600" aria-hidden="true"><circle class="track" cx="300" cy="300" r="240"/><circle class="val" id="gaugeVal" cx="300" cy="300" r="240"/></svg>
+                <div class="num"><strong><span data-count="58.9" data-dec="1">0</span>%</strong><span class="lbl">110-PSV-0201 · QT A</span><span class="badge">Trung bình</span></div>
+            </div>
+            <div class="calc">
+                <div class="row reveal" style="--d:3"><span class="x">× 0,80</span><span class="w">Rò qua đế (simmer)<small>KTV ghi trên phiếu</small></span><span class="sev dk">ĐÁNG KỂ −20%</span></div>
+                <div class="row reveal" style="--d:4"><span class="x">× 0,94</span><span class="w">Mất kẹp chì niêm phong<small>KTV ghi trên phiếu</small></span><span class="sev nh">NHẸ −6%</span></div>
+                <div class="row reveal" style="--d:5"><span class="x">× 0,94</span><span class="w">Ăn mòn bề mặt thân van<small>KTV ghi trên phiếu</small></span><span class="sev nh">NHẸ −6%</span></div>
+                <div class="row reveal" style="--d:6"><span class="x">× 0,98</span><span class="w">Sắp đến hạn kiểm định<small>Hệ thống tự đọc từ hồ sơ</small></span><span class="sev gn">GHI NHẬN −2%</span></div>
+                <div class="row reveal" style="--d:7"><span class="x">× 0,85</span><span class="w">Van quan trọng mức A<small>Van càng quan trọng, điểm càng khắt khe</small></span><span class="sev qt">MỨC QUAN TRỌNG</span></div>
+                <div class="total reveal" style="--d:8"><span>100 × … = CHỈ SỐ · &gt;94 XANH · ≤55 ĐỎ</span><strong>58,9%</strong></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== 10 · SÁU THANG ===================== -->
+<section class="slide" data-title="Sáu thang">
+    <div class="chrome"><div class="who"><b>TTE</b> 02 · Demo · Đọc màn hình</div><div class="pg"><em>10</em> / 18</div></div>
+    <div class="frame">
+        <div class="title-row"><p class="kicker reveal" style="--d:0">Đọc đúng các ký hiệu</p><h2 class="h-m reveal" style="--d:1">Sáu thang, chỉ hai thang tạo ra điểm</h2></div>
+        <div class="scales">
+            <div class="scale reveal" style="--d:2"><span class="role make">tạo ra điểm</span><h3>Mức quan trọng A–D</h3><p class="q">Van này hỏng thì nhà máy thiệt hại cỡ nào?</p><p class="v">A dừng máy · B giảm công suất · C nhỏ · D không ảnh hưởng</p></div>
+            <div class="scale reveal" style="--d:3"><span class="role make">tạo ra điểm</span><h3>Mức độ vấn đề</h3><p class="q">Lỗi này nặng cỡ nào?</p><p class="v">Nghiêm trọng −45% · Đáng kể −20% · Nhẹ −6% · Ghi nhận −2%</p></div>
+            <div class="scale reveal" style="--d:4"><span class="role is">là điểm</span><h3>Chỉ số sức khỏe</h3><p class="q">Van đang khỏe bao nhiêu? (còn gọi Đánh giá TTE)</p><p class="v">0–100% · “—” nếu chưa đánh giá</p></div>
+            <div class="scale reveal" style="--d:5"><span class="role read">đọc từ điểm</span><h3>Mức khẩn</h3><p class="q">Cần xử lý gấp cỡ nào?</p><p class="v">Cao ≤55 · Trung bình · Không cần xử lý &gt;94</p></div>
+            <div class="scale reveal" style="--d:6"><span class="role side">đứng riêng</span><h3>NE107</h3><p class="q">Thiết bị tự báo trạng thái theo chuẩn NAMUR</p><p class="v">F Hỏng › C Kiểm tra › S Ngoài thông số › M Bảo dưỡng</p></div>
+            <div class="scale reveal" style="--d:7"><span class="role side">đứng riêng</span><h3>OEM Health</h3><p class="q">Hãng Emerson đánh giá van thế nào?</p><p class="v">Từ file Valve Health App · chỉ để đối chiếu</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== 11 · TỔNG QUAN ===================== -->
+<section class="slide" data-title="Tổng quan">
+    <div class="chrome"><div class="who"><b>TTE</b> 02 · Demo · Bước 4</div><div class="pg"><em>11</em> / 18</div></div>
+    <div class="frame">
+        <div class="split" style="grid-template-columns: 520px 1fr;">
+            <div class="text">
+                <p class="kicker reveal" style="--d:0">Trưởng phòng · mỗi sáng</p>
+                <h2 class="h-m reveal" style="--d:1">Nhìn là biết van nào cần xử lý</h2>
+                <ul class="points">
+                    <li class="reveal" style="--d:2">Mức khẩn cả dàn van<small>Lọc theo khách hàng và từng site</small></li>
+                    <li class="reveal" style="--d:3">Vấn đề mới, quá hạn<small>Kèm thiệt hại/ngày nếu van hỏng</small></li>
+                    <li class="reveal" style="--d:4">Danh sách ưu tiên<small>Xếp theo mức khẩn, mức quan trọng, thiệt hại</small></li>
+                </ul>
+            </div>
+            <div class="media reveal from-right" style="--d:2">
+                <div class="shot"><div class="bar"><i></i><i></i><i></i> TỔNG QUAN · SỨC KHỎE DÀN VAN</div><img src="assets/dash.jpg" alt="Màn hình Tổng quan: đánh giá TTE trung bình 79,5%, vòng mức khẩn 1.174 van, ô quá hạn, trạng thái NE107 và vấn đề mới trong 30 ngày"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== 12 · HỒ SƠ VAN ===================== -->
+<section class="slide" data-title="Hồ sơ van">
+    <div class="chrome"><div class="who"><b>TTE</b> 02 · Demo · Bước 4</div><div class="pg"><em>12</em> / 18</div></div>
+    <div class="frame">
+        <div class="split" style="grid-template-columns: 520px 1fr;">
+            <div class="text">
+                <p class="kicker reveal" style="--d:0">Kỹ sư · chẩn bệnh</p>
+                <h2 class="h-m reveal" style="--d:1">Một trang cho một van</h2>
+                <ul class="points">
+                    <li class="reveal" style="--d:2">“Vì sao chỉ số là 58,9%?”<small>Từng lỗi và mức trừ, không phải hộp đen</small></li>
+                    <li class="reveal" style="--d:3">Lịch sử, biểu đồ, ảnh, case<small>Mọi lần kiểm tra của van ở cùng một chỗ</small></li>
+                    <li class="reveal" style="--d:4">Việc nên làm và thời hạn<small>Gợi ý sẵn dịch vụ để báo giá</small></li>
+                </ul>
+            </div>
+            <div class="media reveal from-right" style="--d:2">
+                <div class="shot"><div class="bar"><i></i><i></i><i></i> HỒ SƠ VAN · 110-PSV-0201</div><img src="assets/valve.jpg" alt="Hồ sơ van 110-PSV-0201: chỉ số 58,9%, mục Vì sao chỉ số là 58,9% liệt kê từng vấn đề và mức trừ, cùng mã QR tại van"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== 13 · CASE & BÁO GIÁ ===================== -->
+<section class="slide" data-title="Case và báo giá">
+    <div class="chrome"><div class="who"><b>TTE</b> 02 · Demo · Bước 4–7</div><div class="pg"><em>13</em> / 18</div></div>
+    <div class="frame">
+        <div class="title-row"><p class="kicker reveal" style="--d:0">Từ phát hiện đến nghiệm thu</p><h2 class="h-m reveal" style="--d:1">Mỗi van có vấn đề thành một case</h2></div>
+        <div class="ne reveal" style="--d:2;gap:0">
+            <span style="color:var(--text);border-color:var(--line)">PHÁT HIỆN</span><span style="color:var(--text);border-color:var(--line);border-left:0">CHẨN ĐOÁN</span><span style="color:var(--text);border-color:var(--line);border-left:0">ĐỀ XUẤT</span><span style="color:#0b1118;background:var(--accent);border-color:var(--accent)">CHỜ KHÁCH DUYỆT</span><span style="color:var(--text);border-color:var(--line);border-left:0">THỰC THI</span><span style="color:var(--text);border-color:var(--line);border-left:0">NGHIỆM THU</span>
+        </div>
+        <div class="reveal from-right" style="--d:3;flex:1;position:relative;margin-top:30px">
+            <div class="shot" style="height:540px"><div class="bar"><i></i><i></i><i></i> DỊCH VỤ · CASE-2026-0002</div><img src="assets/cases.jpg" alt="Danh sách case dịch vụ: CASE-2026-0002 của van 110-PSV-0201 đang chờ khách duyệt, kèm báo giá BGDV-2026-0002"></div>
+            <div class="callout reveal" style="--d:6;right:40px;top:90px"><b>!</b><span>Nghiệm thu đạt thì vấn đề tự đóng và van được chấm lại điểm</span></div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== 14 · KHÁCH THẤY GÌ ===================== -->
+<section class="slide" data-title="Cổng khách hàng">
+    <div class="chrome"><div class="who"><b>TTE</b> 02 · Demo · Bước 5–6</div><div class="pg"><em>14</em> / 18</div></div>
+    <div class="frame">
+        <div class="split" style="grid-template-columns: 520px 1fr;">
+            <div class="text">
+                <p class="kicker reveal" style="--d:0">Khách hàng · qua link</p>
+                <h2 class="h-m reveal" style="--d:1">Khách thấy gì</h2>
+                <ul class="points">
+                    <li class="reveal" style="--d:2">Sức khỏe dàn van của họ<small>Mức khẩn, xu hướng, danh sách van</small></li>
+                    <li class="reveal" style="--d:3">Báo cáo từng đợt kiểm tra<small>Không cần đăng nhập</small></li>
+                    <li class="reveal" style="--d:4">Gửi yêu cầu, báo đã sửa<small>Không thấy ghi chú nội bộ và số liệu chẩn đoán</small></li>
+                </ul>
+            </div>
+            <div class="media reveal from-right" style="--d:2">
+                <div class="shot"><div class="bar"><i></i><i></i><i></i> CỔNG KHÁCH HÀNG · NSRP</div><img src="assets/portal.jpg" alt="Cổng khách hàng của NSRP: chỉ số trung bình 79,5%, vòng mức khẩn 1.082 van, xu hướng chỉ số và danh sách van"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== 15 · HIỆN TRẠNG ===================== -->
+<section class="slide" data-title="Hiện trạng">
+    <div class="chrome"><div class="who"><b>TTE</b> Đang ở đâu</div><div class="pg"><em>15</em> / 18</div></div>
+    <div class="frame">
+        <div class="title-row"><p class="kicker reveal" style="--d:0">Bản chạy thử đã online</p><h2 class="h-m reveal" style="--d:1">Dữ liệu thật đã vào hệ thống</h2></div>
+        <div class="kpis">
+            <div class="kpi reveal" style="--d:2"><strong data-count="1174" data-sep=".">0</strong><span>van đã nạp từ Excel của khách</span></div>
+            <div class="kpi reveal" style="--d:3"><strong data-count="2">0</strong><span>khách hàng: NSRP và HPDQ</span></div>
+            <div class="kpi reveal" style="--d:4"><strong data-count="3">0</strong><span>site: NSRP Complex, HSM, TSC</span></div>
+            <div class="kpi reveal" style="--d:5"><strong data-count="2">0</strong><span>hồ sơ mẫu đầy đủ trên van thật của NSRP</span></div>
+        </div>
+        <div class="status-strip">
+            <div class="reveal" style="--d:6"><b>Bản chạy thử</b>demo.pgthang1991.io.vn · dùng tài khoản demo</div>
+            <div class="reveal" style="--d:7"><b>Đang thiếu</b>Phần lớn van <span class="accent">chưa đánh giá</span>: chưa có lần kiểm tra nào trên hệ thống</div>
+            <div class="reveal" style="--d:8"><b>Mục tiêu Phase 1</b>Bàn giao khoảng 19/03/2027, sau Tết</div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== 16 · SWD: CÓ GÌ, THIẾU GÌ ===================== -->
+<section class="slide" data-title="SWD trên DoctorValve">
+    <div class="chrome"><div class="who"><b>TTE</b> 03 · Việc cần làm</div><div class="pg"><em>16</em> / 18</div></div>
+    <div class="frame">
+        <div class="title-row"><p class="kicker reveal" style="--d:0">So với SWD đang làm</p><h2 class="h-m reveal" style="--d:1">SWD trên DoctorValve: có gì, thiếu gì</h2></div>
+        <div class="gapgrid">
+            <div class="gap reveal" style="--d:2"><div class="gh"><h3>Serial</h3><span class="st part">CÓ MỘT PHẦN</span></div><p class="have">Có ô serial van, positioner; nạp từ Excel NSRP</p><p class="miss">Phiếu hiện trường chưa nhập / xác nhận serial · hệ thống chưa báo van thiếu serial</p><div class="meter"><i style="--w:67.5%"></i></div><p class="mval">793 / 1.174 van</p></div>
+            <div class="gap reveal" style="--d:3"><div class="gh"><h3>Ảnh</h3><span class="st part">CÓ MỘT PHẦN</span></div><p class="have">Chụp được ở từng mục trên phiếu, xem lại trong hồ sơ van</p><p class="miss">Chưa có ô ảnh nameplate / toàn van · ảnh chưa lên báo cáo và cổng khách</p><div class="meter"><i style="--w:0%"></i></div><p class="mval">0 ảnh trên hệ thống</p></div>
+            <div class="gap reveal" style="--d:4"><div class="gh"><h3>Trạng thái</h3><span class="st ok">CÓ</span></div><p class="have">Mỗi lần kiểm tra lưu câu trả lời, vấn đề, chỉ số, mức khẩn</p><p class="miss">Chưa có kết luận chung từng lần: Đạt / Theo dõi / Không đạt</p><div class="meter"><i style="--w:0.2%"></i></div><p class="mval">2 / 1.174 van đã kiểm tra</p></div>
+            <div class="gap reveal" style="--d:5"><div class="gh"><h3>Lần thử trước</h3><span class="st no">THIẾU</span></div><p class="have">Có ngày thử, chu kỳ, áp đặt của PSV trong hồ sơ</p><p class="miss">Chưa có kết quả thử (áp bật, đạt / không) · thử xong không tự cập nhật ngày</p><div class="meter"><i style="--w:3%"></i></div><p class="mval">1 / 33 PSV có ngày thử</p></div>
+        </div>
+        <div class="dev reveal" style="--d:6"><b>Phần mềm sẽ bổ sung</b><span>Ô serial + ảnh nameplate trên phiếu</span><span>Khối kết quả thử PSV</span><span>Biên bản SWD in theo đợt</span><span>Nhắc site quá hạn thăm 2–3 tháng</span><span>Nhập lịch sử thử từ SWD cũ</span></div>
+    </div>
+</section>
+
+<!-- ===================== 17 · VIỆC CẦN LÀM ===================== -->
+<section class="slide" data-title="Việc cần làm">
+    <div class="chrome"><div class="who"><b>TTE</b> 03 · Việc cần làm</div><div class="pg"><em>17</em> / 18</div></div>
+    <div class="frame" style="gap:24px">
+        <div class="title-row"><p class="kicker reveal" style="--d:0">Team lead giao người và hạn</p><h2 class="h-m reveal" style="--d:1" style="font-size:76px">Việc cho team Valve</h2></div>
+        <div class="todo" id="todo">
+            <div class="tr th" style="--d:0"><span>#</span><span>Việc</span><span>Kết quả cần có</span><span>Người làm</span><span>Hạn</span></div>
+            <div class="tr must" style="--d:1"><span class="no">1</span><span class="job">Thu serial number cho toàn bộ van<em>BẮT BUỘC</em></span><span class="out">381 van còn thiếu: 292 on/off, 82 điều khiển, 7 PSV (toàn bộ 92 van HPDQ)</span><span class="blank"></span><span class="blank"></span></div>
+            <div class="tr must" style="--d:2"><span class="no">2</span><span class="job">Gom kết quả lần thử trước<em>BẮT BUỘC</em></span><span class="out">PSV: ngày thử, áp bật, đạt / không (32/33 PSV chưa có). Van khác: lần kiểm tra gần nhất</span><span class="blank"></span><span class="blank"></span></div>
+            <div class="tr" style="--d:3"><span class="no">3</span><span class="job">Chốt mẫu SWD mới</span><span class="out">Mỗi van: serial, ảnh, trạng thái lúc đến và lúc đi</span><span class="blank"></span><span class="blank"></span></div>
+            <div class="tr" style="--d:4"><span class="no">4</span><span class="job">Lịch đi site 2–3 tháng một lần</span><span class="out">Lịch theo từng khách và site, thành các đợt kiểm tra</span><span class="blank"></span><span class="blank"></span></div>
+            <div class="tr" style="--d:5"><span class="no">5</span><span class="job">Phân mức quan trọng A–D</span><span class="out">Cùng khách xếp mức cho từng van</span><span class="blank"></span><span class="blank"></span></div>
+            <div class="tr" style="--d:6"><span class="no">6</span><span class="job">Duyệt checklist hiện trường và ngưỡng</span><span class="out">31 mục kiểm tra; ngưỡng chẩn đoán đang là “ngưỡng ví dụ”</span><span class="blank"></span><span class="blank"></span></div>
+            <div class="tr" style="--d:7"><span class="no">7</span><span class="job">Chạy thử trên staging</span><span class="out">Mỗi người điền 1 phiếu thật trên điện thoại, gửi góp ý</span><span class="blank"></span><span class="blank"></span></div>
+            <div class="tr" style="--d:8"><span class="no">8</span><span class="job">Chốt các điểm còn mở về chấm điểm</span><span class="out">10 câu hỏi trong tài liệu quy trình end-to-end</span><span class="blank"></span><span class="blank"></span></div>
+            </div>
+    </div>
+</section>
+
+<!-- ===================== 18 · KẾT ===================== -->
+<section class="slide end" data-title="Hỏi đáp">
+    <img class="divider-bg" src="assets/rig-vungtau.jpg" alt="" style="filter:brightness(.35) grayscale(.4)">
+    <div class="divider-shade"></div>
+    <div class="chrome"><div class="who"><b>TTE</b> Hỏi đáp</div><div class="pg"><em>18</em> / 18</div></div>
+    <h2 class="h-xl reveal" style="--d:0">Hỏi<span class="accent"> &amp; </span>đáp</h2>
+    <div class="links">
+        <div class="reveal" style="--d:2"><span>BẢN CHẠY THỬ</span>demo.pgthang1991.io.vn</div>
+        <div class="reveal" style="--d:3"><span>TÀI LIỆU</span>Quy trình sử dụng DoctorValve end-to-end</div>
+    </div>
+    <p class="credit reveal" style="--d:4">Ảnh: “An oil rig offshore Vungtau” – Genghiskhanviet, Public domain · “Preemraff Lysekil oil refinery on a foggy night” – W.carter, CC0 · “Small industrial control valve” – Bitjungle, CC BY-SA 4.0 · Wikimedia Commons</p>
+</section>
+
+</main>
+</div>
+
+<div class="progress" id="progress"></div>
+<div class="hint">← → / SPACE · F TOÀN MÀN HÌNH · E SỬA CHỮ</div>
+<div class="edit-hotzone"></div>
+<button class="edit-toggle" id="editToggle" title="Sửa chữ (E)">SỬA</button>
+
+<script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   Điều hướng: phím mũi tên, Space, PageUp/Down, Home/End,
+   lăn chuột, vuốt trên điện thoại, F = toàn màn hình
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.slides = [...document.querySelectorAll('.slide')];
+        this.stage = document.getElementById('deckStage');
+        this.progress = document.getElementById('progress');
+        this.current = 0;
+        this.wheelLock = false;
+        this.setupStageScale();
+        this.setupKeyboard();
+        this.setupWheel();
+        this.setupTouch();
+        const start = parseInt((location.hash || '').replace('#', ''), 10);
+        this.show(Number.isFinite(start) ? start - 1 : 0);
+    }
+
+    /* Co giãn khung 1920×1080 vừa cửa sổ, không đổi bố cục */
+    setupStageScale() {
+        const scale = () => {
+            const f = Math.min(innerWidth / 1920, innerHeight / 1080);
+            this.stage.style.transform = `translate(${(innerWidth - 1920 * f) / 2}px, ${(innerHeight - 1080 * f) / 2}px) scale(${f})`;
+        };
+        scale();
+        addEventListener('resize', scale);
+    }
+
+    setupKeyboard() {
+        document.addEventListener('keydown', (e) => {
+            if (document.body.classList.contains('editing')) return;
+            if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); this.show(this.current + 1); }
+            if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); this.show(this.current - 1); }
+            if (e.key === 'Home') this.show(0);
+            if (e.key === 'End') this.show(this.slides.length - 1);
+            if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+        });
+    }
+
+    /* Lăn chuột: khoá 900ms để một lần lăn chỉ qua một slide */
+    setupWheel() {
+        addEventListener('wheel', (e) => {
+            if (this.wheelLock || Math.abs(e.deltaY) < 20) return;
+            this.wheelLock = true;
+            this.show(this.current + (e.deltaY > 0 ? 1 : -1));
+            setTimeout(() => (this.wheelLock = false), 900);
+        }, { passive: true });
+    }
+
+    setupTouch() {
+        let x0 = null;
+        addEventListener('touchstart', (e) => (x0 = e.touches[0].clientX), { passive: true });
+        addEventListener('touchend', (e) => {
+            if (x0 === null) return;
+            const dx = e.changedTouches[0].clientX - x0;
+            if (Math.abs(dx) > 50) this.show(this.current + (dx < 0 ? 1 : -1));
+            x0 = null;
+        });
+    }
+
+    show(i) {
+        i = Math.max(0, Math.min(i, this.slides.length - 1));
+        this.slides.forEach((s, k) => {
+            const on = k === i;
+            s.classList.toggle('active', on);
+            if (!on) s.classList.remove('visible');
+        });
+        const slide = this.slides[i];
+        /* Thêm .visible ở khung hình kế tiếp để hiệu ứng chạy lại mỗi lần vào slide */
+        requestAnimationFrame(() => requestAnimationFrame(() => { slide.classList.add('visible'); this.runCounters(slide); this.runGauge(slide); }));
+        this.current = i;
+        this.progress.style.width = `${((i + 1) / this.slides.length) * 100}%`;
+        history.replaceState(null, '', `#${i + 1}`);
+    }
+
+    /* Số đếm tăng dần (data-count, data-dec = số lẻ, data-sep = dấu phân cách nghìn) */
+    runCounters(slide) {
+        slide.querySelectorAll('[data-count]').forEach((el) => {
+            const target = parseFloat(el.dataset.count), dec = parseInt(el.dataset.dec || '0', 10), sep = el.dataset.sep || '';
+            const fmt = (v) => {
+                let s = v.toFixed(dec).replace('.', ',');
+                if (sep) s = s.replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+                return s;
+            };
+            const t0 = performance.now() + 500, dur = 2200;
+            const tick = (now) => {
+                const p = Math.min(Math.max((now - t0) / dur, 0), 1);
+                el.textContent = fmt(target * (1 - Math.pow(1 - p, 4)));
+                if (p < 1) requestAnimationFrame(tick);
+            };
+            el.textContent = fmt(0);
+            requestAnimationFrame(tick);
+        });
+    }
+
+    /* Đồng hồ chỉ số: vòng cung 270°, chu vi 2π·240 ≈ 1508 */
+    runGauge(slide) {
+        const g = slide.querySelector('#gaugeVal');
+        if (!g) return;
+        g.style.transition = 'none';
+        g.style.strokeDasharray = '0 1508';
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            g.style.transition = '';
+            g.style.strokeDasharray = `${1131 * 0.589} 1508`;
+        }));
+    }
+}
+
+/* ===========================================
+   SỬA CHỮ TẠI CHỖ – phím E hoặc góc trên trái
+   Lưu vào localStorage của trình duyệt
+   =========================================== */
+const editor = {
+    isActive: false,
+    key: 'dv-launch-deck-edits',
+    targets() { return document.querySelectorAll('.slide h1, .slide h2, .slide h3, .slide p, .slide li, .slide td, .step span'); },
+    toggleEditMode() {
+        this.isActive = !this.isActive;
+        document.body.classList.toggle('editing', this.isActive);
+        document.getElementById('editToggle').classList.toggle('active', this.isActive);
+        this.targets().forEach((el) => el.setAttribute('contenteditable', this.isActive ? 'true' : 'false'));
+        if (!this.isActive) this.save();
+    },
+    save() { localStorage.setItem(this.key, JSON.stringify([...this.targets()].map((el) => el.innerHTML))); },
+    load() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(this.key) || 'null');
+            if (saved) this.targets().forEach((el, i) => { if (saved[i] !== undefined) el.innerHTML = saved[i]; });
+        } catch (e) { /* bỏ qua bản lưu hỏng */ }
+    },
+};
+
+const deck = new SlidePresentation();
+editor.load();
+const editToggle = document.getElementById('editToggle');
+const hotzone = document.querySelector('.edit-hotzone');
+let hideTimeout = null;
+editToggle.addEventListener('click', () => editor.toggleEditMode());
+hotzone.addEventListener('click', () => editor.toggleEditMode());
+hotzone.addEventListener('mouseenter', () => { clearTimeout(hideTimeout); editToggle.classList.add('show'); });
+hotzone.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400); });
+editToggle.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+editToggle.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400); });
+document.addEventListener('keydown', (e) => {
+    if ((e.key === 'e' || e.key === 'E') && e.target.getAttribute('contenteditable') !== 'true') editor.toggleEditMode();
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); editor.save(); }
+});
+</script>
+</body>
+</html>

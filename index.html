@@ -94,8 +94,8 @@ img, video, canvas, svg { max-width: 100%; max-height: 100%; }
 .h-l { font: 800 84px/.95 var(--font-display); font-stretch: 112%; text-transform: uppercase; }
 .h-m { font: 800 58px/1.02 var(--font-display); font-stretch: 112%; text-transform: uppercase; }
 .h-s { font: 700 34px/1.1 var(--font-display); font-stretch: 112%; text-transform: uppercase; letter-spacing: .5px; }
-.lead { font: 500 36px/1.4 var(--font-body); color: #c9d4dc; }
-.body { font: 400 28px/1.5 var(--font-body); color: #c9d4dc; }
+.lead { font: 500 36px/1.4 var(--font-body); color: var(--muted); }
+.body { font: 400 28px/1.5 var(--font-body); color: var(--muted); }
 .mono { font-family: var(--font-mono); }
 .accent { color: var(--accent); }
 .muted { color: var(--muted); }
@@ -318,6 +318,39 @@ img, video, canvas, svg { max-width: 100%; max-height: 100%; }
 .dev b { font: 600 20px var(--font-mono); letter-spacing: 3px; color: var(--accent); text-transform: uppercase; margin-right: 10px; }
 .dev span { font: 500 23px var(--font-body); padding: 8px 16px; background: var(--panel-2); border: 1px solid var(--line); }
 
+
+/* ===========================================
+   NHẬP LIỆU TẠI SITE – 6 bước, checklist, quy tắc
+   =========================================== */
+.steps6 { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; margin-top: 18px; }
+.steps-line { position: absolute; left: 30px; right: 30px; top: 30px; height: 3px; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform 1.6s var(--ease) .5s; }
+.slide.visible .steps-line { transform: scaleX(1); }
+.stp { position: relative; background: var(--panel); border: 1px solid var(--line); padding: 84px 24px 28px; display: flex; flex-direction: column; gap: 12px; min-height: 420px; }
+.stp .sn { position: absolute; left: 22px; top: 6px; width: 50px; height: 50px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font: 800 22px var(--font-display); font-stretch: 112%; box-shadow: 0 0 0 8px #fff; }
+.stp h3 { font: 800 26px/1.15 var(--font-display); font-stretch: 112%; text-transform: uppercase; color: var(--text); }
+.stp p { font: 500 24px/1.4 var(--font-body); color: var(--text); }
+.stp small { margin-top: auto; font: 400 21px/1.45 var(--font-body); color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+.tip { display: flex; gap: 22px; align-items: center; background: var(--accent); color: #fff; padding: 22px 30px; margin-top: 10px; }
+.tip b { font: 700 22px var(--font-mono); letter-spacing: 3px; text-transform: uppercase; white-space: nowrap; }
+.tip span { font: 500 27px/1.4 var(--font-body); }
+.ctable { display: flex; flex-direction: column; }
+.ctable .tr { display: grid; grid-template-columns: 260px 140px 1fr; gap: 20px; padding: 16px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.ctable .th { border-bottom: 2px solid var(--accent); padding-top: 0; font: 600 20px var(--font-mono); letter-spacing: 3px; color: var(--muted); text-transform: uppercase; }
+.ctable .ty { font: 700 28px var(--font-body); color: var(--text); }
+.ctable .cnt { font: 800 34px var(--font-display); font-stretch: 112%; color: var(--accent); }
+.ctable .num { font: 400 24px/1.4 var(--font-body); color: var(--muted); }
+.phone-cap { text-align: center; margin-top: 26px; font: 600 22px var(--font-mono); letter-spacing: 1px; color: var(--muted); }
+.rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; flex: 1; }
+.rule { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--accent); padding: 34px 36px; display: flex; flex-direction: column; gap: 14px; }
+.rule .rn { font: 800 54px/1 var(--font-display); font-stretch: 112%; color: var(--accent); }
+.rule h3 { font: 800 28px/1.2 var(--font-display); font-stretch: 112%; text-transform: uppercase; }
+.rule p { font: 400 25px/1.5 var(--font-body); color: var(--muted); }
+/* Slide To-do: chỉ một chữ lớn ở giữa */
+.todo-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; text-align: center; z-index: 2; }
+.todo-big { font: 800 300px/0.9 var(--font-display); font-stretch: 118%; text-transform: uppercase; color: var(--accent); letter-spacing: -4px; }
+.todo-rule { width: 0; height: 4px; background: var(--accent); transition: width 1.2s var(--ease) .7s; }
+.slide.visible .todo-rule { width: 420px; }
+
 /* ===========================================
    SLIDE CUỐI
    =========================================== */
@@ -348,7 +381,7 @@ body.editing [contenteditable="true"] { outline: 1px dashed rgba(0,60,162,.6); o
 <section class="slide cover active" data-title="Bìa">
     <img class="cover-bg" src="assets/rig-vungtau.jpg" alt="Giàn khai thác dầu khí ngoài khơi Vũng Tàu lúc chạng vạng, có ngọn đuốc đang cháy">
     <div class="cover-shade"></div>
-    <div class="chrome reveal" style="--d:0"><div class="who"><img class="tte" src="assets/tte-wordmark-white.png" alt="Toàn Thắng"> Team Valve · 17/12/2026</div><div class="pg"><em>01</em> / 18</div></div>
+    <div class="chrome reveal" style="--d:0"><div class="who"><img class="tte" src="assets/tte-wordmark-white.png" alt="Toàn Thắng"> Team Valve · 17/12/2026</div><div class="pg"><em>01</em> / 21</div></div>
     <h1 class="h-xl reveal" style="--d:1;font-size:160px">Doctor<span>Valve</span></h1>
     <p class="sub lead reveal" style="--d:3">Sức khỏe từng van, nhìn là biết. Đi site có số liệu, về văn phòng có kết luận, gửi khách có báo cáo.</p>
     <div class="ne reveal" style="--d:5"><span class="f">F HỎNG</span><span class="c">C KIỂM TRA</span><span class="s">S NGOÀI THÔNG SỐ</span><span class="m">M BẢO DƯỠNG</span><span class="ok">OK</span></div>
@@ -357,7 +390,7 @@ body.editing [contenteditable="true"] { outline: 1px dashed rgba(0,60,162,.6); o
 
 <!-- ===================== 02 · CHƯƠNG TRÌNH ===================== -->
 <section class="slide" data-title="Chương trình">
-    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> Chương trình</div><div class="pg"><em>02</em> / 18</div></div>
+    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> Chương trình</div><div class="pg"><em>02</em> / 21</div></div>
     <div class="frame">
         <div class="title-row"><p class="kicker reveal" style="--d:0">Buổi hôm nay · 45 phút</p><h2 class="h-l reveal" style="--d:1">Ba phần, một mục tiêu</h2></div>
         <div class="agenda">
@@ -370,7 +403,7 @@ body.editing [contenteditable="true"] { outline: 1px dashed rgba(0,60,162,.6); o
 
 <!-- ===================== 03 · HÔM NAY vs ĐÍCH ĐẾN ===================== -->
 <section class="slide" data-title="Vì sao">
-    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 01 · Vì sao làm</div><div class="pg"><em>03</em> / 18</div></div>
+    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 01 · Vì sao làm</div><div class="pg"><em>03</em> / 21</div></div>
     <div class="frame">
         <div class="title-row"><p class="kicker reveal" style="--d:0">Cách làm hiện tại</p><h2 class="h-m reveal" style="--d:1">Từ “khách gọi mới đi” sang đi site chủ động</h2></div>
         <div class="versus">
@@ -397,7 +430,7 @@ body.editing [contenteditable="true"] { outline: 1px dashed rgba(0,60,162,.6); o
 
 <!-- ===================== 04 · HAI ĐIỀU BẮT BUỘC ===================== -->
 <section class="slide" data-title="Hai điều bắt buộc">
-    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 01 · Vì sao làm</div><div class="pg"><em>04</em> / 18</div></div>
+    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 01 · Vì sao làm</div><div class="pg"><em>04</em> / 21</div></div>
     <div class="frame">
         <div class="title-row"><p class="kicker reveal" style="--d:0">Không có thì dự án không chạy</p><h2 class="h-m reveal" style="--d:1">Hai thứ phải có cho mỗi van</h2></div>
         <div class="must">
@@ -424,7 +457,7 @@ body.editing [contenteditable="true"] { outline: 1px dashed rgba(0,60,162,.6); o
 
 <!-- ===================== 05 · VÒNG ĐỜI 1 VAN ===================== -->
 <section class="slide" data-title="Vòng đời">
-    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> DoctorValve làm gì</div><div class="pg"><em>05</em> / 18</div></div>
+    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> DoctorValve làm gì</div><div class="pg"><em>05</em> / 21</div></div>
     <div class="frame">
         <div class="title-row"><p class="kicker reveal" style="--d:0">Một vòng xử lý van</p><h2 class="h-m reveal" style="--d:1">4 bên, 8 bước, quay vòng</h2></div>
         <div class="flow" id="flow">
@@ -461,7 +494,7 @@ body.editing [contenteditable="true"] { outline: 1px dashed rgba(0,60,162,.6); o
 <section class="slide divider" data-title="Demo">
     <img class="divider-bg" src="assets/refinery-fog.jpg" alt="Nhà máy lọc dầu lên đèn trong sương đêm, phản chiếu trên mặt nước">
     <div class="divider-shade"></div>
-    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark-white.png" alt="Toàn Thắng"> 02 · Demo</div><div class="pg"><em>06</em> / 18</div></div>
+    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark-white.png" alt="Toàn Thắng"> 02 · Demo</div><div class="pg"><em>06</em> / 21</div></div>
     <div class="content">
         <p class="kicker reveal" style="--d:0">Phần 2</p>
         <h2 class="h-xl reveal" style="--d:1">Demo</h2>
@@ -471,7 +504,7 @@ body.editing [contenteditable="true"] { outline: 1px dashed rgba(0,60,162,.6); o
 
 <!-- ===================== 07 · BƯỚC 0 CHUẨN BỊ ===================== -->
 <section class="slide" data-title="Chuẩn bị">
-    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 02 · Demo · Bước 0</div><div class="pg"><em>07</em> / 18</div></div>
+    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 02 · Demo · Bước 0</div><div class="pg"><em>07</em> / 21</div></div>
     <div class="frame">
         <div class="split">
             <div class="text">
@@ -492,7 +525,7 @@ body.editing [contenteditable="true"] { outline: 1px dashed rgba(0,60,162,.6); o
 
 <!-- ===================== 08 · BƯỚC 1 ĐI SITE ===================== -->
 <section class="slide" data-title="Đi site">
-    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 02 · Demo · Bước 1</div><div class="pg"><em>08</em> / 18</div></div>
+    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 02 · Demo · Bước 1</div><div class="pg"><em>08</em> / 21</div></div>
     <div class="frame">
         <div class="split" style="grid-template-columns: 860px 1fr;">
             <div class="text">
@@ -510,9 +543,67 @@ body.editing [contenteditable="true"] { outline: 1px dashed rgba(0,60,162,.6); o
     </div>
 </section>
 
+<!-- ===================== NHẬP LIỆU TẠI SITE · 6 BƯỚC ===================== -->
+<section class="slide" data-title="Nhập liệu tại site">
+    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 02 · Demo · Bước 1</div><div class="pg"><em>09</em> / 21</div></div>
+    <div class="frame">
+        <div class="title-row"><p class="kicker reveal" style="--d:0">Quy trình tại site · mỗi van một phiếu</p><h2 class="h-m reveal" style="--d:1">Nhập liệu tại site trong 6 bước</h2></div>
+        <div class="steps6">
+            <div class="steps-line"></div>
+            <div class="stp reveal" style="--d:2"><span class="sn">01</span><h3>Trước khi đi</h3><p>Còn sóng thì mở đợt kiểm tra và phiếu các van sẽ kiểm</p><small>Mất sóng chỉ mở được phiếu đã mở trước đó</small></div>
+            <div class="stp reveal" style="--d:3"><span class="sn">02</span><h3>Tìm đúng van</h3><p>Quét mã QR dán tại van</p><small>Hoặc chọn trong đợt kiểm tra, hoặc gõ tag</small></div>
+            <div class="stp reveal" style="--d:4"><span class="sn">03</span><h3>Đọc đầu phiếu</h3><p>Tag, loại van, mức quan trọng, chỉ số hiện tại</p><small>Kèm các vấn đề còn mở từ lần trước</small></div>
+            <div class="stp reveal" style="--d:5"><span class="sn">04</span><h3>Điền checklist</h3><p>Bấm “Tất cả hạng mục tốt”, rồi sửa mục có vấn đề</p><small>Nhập số đo, chụp ảnh ngay tại mục</small></div>
+            <div class="stp reveal" style="--d:6"><span class="sn">05</span><h3>Số liệu chẩn đoán</h3><p>Van có positioner số: chép số từ ValveLink</p><small>Kèm cảnh báo đang hiện trên positioner</small></div>
+            <div class="stp reveal" style="--d:7"><span class="sn">06</span><h3>Lưu phiếu</h3><p>Xem chỉ số dự kiến, bấm “Lưu kết quả kiểm tra”</p><small>Mất sóng: lưu trên máy, có sóng tự gửi</small></div>
+        </div>
+        <div class="tip reveal" style="--d:9"><b>Mẹo cho SWD</b><span>Chụp nameplate ở mục <i>“Nhãn tag / nameplate”</i> để lưu lại serial của van ngay trên phiếu.</span></div>
+    </div>
+</section>
+
+<!-- ===================== CHECKLIST THEO LOẠI VAN ===================== -->
+<section class="slide" data-title="Checklist theo loại van">
+    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 02 · Demo · Bước 1</div><div class="pg"><em>10</em> / 21</div></div>
+    <div class="frame">
+        <div class="split" style="grid-template-columns: 1fr 420px;">
+            <div class="text" style="gap:26px">
+                <p class="kicker reveal" style="--d:0">Phiếu tự đổi theo loại van</p>
+                <h2 class="h-m reveal" style="--d:1">Mỗi loại van, một checklist riêng</h2>
+                <div class="ctable">
+                <div class="tr th reveal" style="--d:2"><span>Loại van</span><span>Số mục</span><span>Ô nhập số đo</span></div>
+                <div class="tr reveal" style="--d:3"><span class="ty">Van điều khiển</span><span class="cnt">21–24</span><span class="num">Áp khí cấp (bar) · nhiệt độ positioner (°C) · sai lệch vị trí (%)</span></div>
+                <div class="tr reveal" style="--d:4"><span class="ty">Van on/off</span><span class="cnt">20–22</span><span class="num">Áp khí cấp (bar) · nhiệt độ positioner (°C)</span></div>
+                <div class="tr reveal" style="--d:5"><span class="ty">ESD / SDV</span><span class="cnt">23</span><span class="num">Áp khí cấp (bar) · thời gian đóng (giây)</span></div>
+                <div class="tr reveal" style="--d:6"><span class="ty">PSV / PRV</span><span class="cnt">8</span><span class="num">Lệch áp suất bật so với áp đặt (%)</span></div>
+                <div class="tr reveal" style="--d:7"><span class="ty">Van tay</span><span class="cnt">11</span><span class="num">—</span></div>
+                <div class="tr reveal" style="--d:8"><span class="ty">Van một chiều</span><span class="cnt">6</span><span class="num">—</span></div>
+                </div>
+                <p class="body reveal" style="--d:9">Nhóm mục: nhận diện · thân van · packing · actuator · positioner · cấp khí · vận hành · rò qua đế · an toàn</p>
+            </div>
+            <div class="reveal zoom" style="--d:4;margin-top:-10px"><div class="phone"><img src="assets/m-diag.jpg" alt="Phiếu điện thoại của van 010-FV-0005: mục rò qua đế và khối Số liệu chẩn đoán mở ra với các ô hành trình, lệch hành trình, vùng chết, ma sát"></div><p class="phone-cap reveal" style="--d:6">Khối “Số liệu chẩn đoán” cho van có positioner số</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== QUY TẮC KHI NHẬP ===================== -->
+<section class="slide" data-title="Quy tắc khi nhập">
+    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 02 · Demo · Bước 1</div><div class="pg"><em>11</em> / 21</div></div>
+    <div class="frame">
+        <div class="title-row"><p class="kicker reveal" style="--d:0">KTV cần nhớ</p><h2 class="h-m reveal" style="--d:1">6 quy tắc khi nhập tại site</h2></div>
+        <div class="rules">
+            <div class="rule reveal" style="--d:2"><span class="rn">1</span><h3>Bỏ trống = chưa kiểm tra</h3><p>Vấn đề cũ của mục đó giữ nguyên. Chọn “Không thử” cũng vậy.</p></div>
+            <div class="rule reveal" style="--d:3"><span class="rn">2</span><h3>Kiểm lại mà hết lỗi = tự đóng</h3><p>Vấn đề cũ tự chuyển “Đã khắc phục”, điểm được tính lại.</p></div>
+            <div class="rule reveal" style="--d:4"><span class="rn">3</span><h3>KTV chọn đáp án, không chọn mức độ</h3><p>Mức độ và điểm trừ do Thư viện vấn đề gán sẵn cho từng lỗi.</p></div>
+            <div class="rule reveal" style="--d:5"><span class="rn">4</span><h3>Số đo vượt ngưỡng tự thành vấn đề</h3><p>Ví dụ: nhiệt độ positioner trên 75 °C, sai lệch vị trí trên 2 %, PSV lệch áp bật trên 3 %.</p></div>
+            <div class="rule reveal" style="--d:6"><span class="rn">5</span><h3>Mất sóng vẫn làm tiếp</h3><p>Phiếu và ảnh lưu trên máy, có sóng tự gửi, không bị trùng.</p></div>
+            <div class="rule reveal" style="--d:7"><span class="rn">6</span><h3>Ngày kiểm tra là hôm nay</h3><p>Phiếu chưa cho nhập lùi ngày. SWD giấy cũ cần cách nhập riêng.</p></div>
+        </div>
+    </div>
+</section>
+
 <!-- ===================== 09 · BƯỚC 3 CHẤM ĐIỂM ===================== -->
 <section class="slide" data-title="Chấm điểm">
-    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 02 · Demo · Bước 3</div><div class="pg"><em>09</em> / 18</div></div>
+    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 02 · Demo · Bước 3</div><div class="pg"><em>12</em> / 21</div></div>
     <div class="frame">
         <div class="title-row"><p class="kicker reveal" style="--d:0">Hệ thống tự chấm · không ai phải bấm</p><h2 class="h-m reveal" style="--d:1">Bắt đầu từ 100, mỗi lỗi trừ một phần</h2></div>
         <div class="score">
@@ -534,7 +625,7 @@ body.editing [contenteditable="true"] { outline: 1px dashed rgba(0,60,162,.6); o
 
 <!-- ===================== 10 · SÁU THANG ===================== -->
 <section class="slide" data-title="Sáu thang">
-    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 02 · Demo · Đọc màn hình</div><div class="pg"><em>10</em> / 18</div></div>
+    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 02 · Demo · Đọc màn hình</div><div class="pg"><em>13</em> / 21</div></div>
     <div class="frame">
         <div class="title-row"><p class="kicker reveal" style="--d:0">Đọc đúng các ký hiệu</p><h2 class="h-m reveal" style="--d:1">Sáu thang, chỉ hai thang tạo ra điểm</h2></div>
         <div class="scales">
@@ -550,7 +641,7 @@ body.editing [contenteditable="true"] { outline: 1px dashed rgba(0,60,162,.6); o
 
 <!-- ===================== 11 · TỔNG QUAN ===================== -->
 <section class="slide" data-title="Tổng quan">
-    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 02 · Demo · Bước 4</div><div class="pg"><em>11</em> / 18</div></div>
+    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 02 · Demo · Bước 4</div><div class="pg"><em>14</em> / 21</div></div>
     <div class="frame">
         <div class="split" style="grid-template-columns: 520px 1fr;">
             <div class="text">
@@ -571,7 +662,7 @@ body.editing [contenteditable="true"] { outline: 1px dashed rgba(0,60,162,.6); o
 
 <!-- ===================== 12 · HỒ SƠ VAN ===================== -->
 <section class="slide" data-title="Hồ sơ van">
-    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 02 · Demo · Bước 4</div><div class="pg"><em>12</em> / 18</div></div>
+    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 02 · Demo · Bước 4</div><div class="pg"><em>15</em> / 21</div></div>
     <div class="frame">
         <div class="split" style="grid-template-columns: 520px 1fr;">
             <div class="text">
@@ -592,7 +683,7 @@ body.editing [contenteditable="true"] { outline: 1px dashed rgba(0,60,162,.6); o
 
 <!-- ===================== 13 · CASE & BÁO GIÁ ===================== -->
 <section class="slide" data-title="Case và báo giá">
-    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 02 · Demo · Bước 4–7</div><div class="pg"><em>13</em> / 18</div></div>
+    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 02 · Demo · Bước 4–7</div><div class="pg"><em>16</em> / 21</div></div>
     <div class="frame">
         <div class="title-row"><p class="kicker reveal" style="--d:0">Từ phát hiện đến nghiệm thu</p><h2 class="h-m reveal" style="--d:1">Mỗi van có vấn đề thành một case</h2></div>
         <div class="ne reveal" style="--d:2;gap:0">
@@ -607,7 +698,7 @@ body.editing [contenteditable="true"] { outline: 1px dashed rgba(0,60,162,.6); o
 
 <!-- ===================== 14 · KHÁCH THẤY GÌ ===================== -->
 <section class="slide" data-title="Cổng khách hàng">
-    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 02 · Demo · Bước 5–6</div><div class="pg"><em>14</em> / 18</div></div>
+    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 02 · Demo · Bước 5–6</div><div class="pg"><em>17</em> / 21</div></div>
     <div class="frame">
         <div class="split" style="grid-template-columns: 520px 1fr;">
             <div class="text">
@@ -628,7 +719,7 @@ body.editing [contenteditable="true"] { outline: 1px dashed rgba(0,60,162,.6); o
 
 <!-- ===================== 15 · HIỆN TRẠNG ===================== -->
 <section class="slide" data-title="Hiện trạng">
-    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> Đang ở đâu</div><div class="pg"><em>15</em> / 18</div></div>
+    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> Đang ở đâu</div><div class="pg"><em>18</em> / 21</div></div>
     <div class="frame">
         <div class="title-row"><p class="kicker reveal" style="--d:0">Bản chạy thử đã online</p><h2 class="h-m reveal" style="--d:1">Dữ liệu thật đã vào hệ thống</h2></div>
         <div class="kpis">
@@ -647,7 +738,7 @@ body.editing [contenteditable="true"] { outline: 1px dashed rgba(0,60,162,.6); o
 
 <!-- ===================== 16 · SWD: CÓ GÌ, THIẾU GÌ ===================== -->
 <section class="slide" data-title="SWD trên DoctorValve">
-    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 03 · Việc cần làm</div><div class="pg"><em>16</em> / 18</div></div>
+    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 03 · Việc cần làm</div><div class="pg"><em>19</em> / 21</div></div>
     <div class="frame">
         <div class="title-row"><p class="kicker reveal" style="--d:0">So với SWD đang làm</p><h2 class="h-m reveal" style="--d:1">SWD trên DoctorValve: có gì, thiếu gì</h2></div>
         <div class="gapgrid">
@@ -661,11 +752,16 @@ body.editing [contenteditable="true"] { outline: 1px dashed rgba(0,60,162,.6); o
 </section>
 
 <!-- ===================== 17 · VIỆC CẦN LÀM ===================== -->
-<section class="slide" data-title="Việc cần làm">
-    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 03 · Việc cần làm</div><div class="pg"><em>17</em> / 18</div></div>
-    <div class="frame" style="gap:24px">
-        <div class="title-row"><p class="kicker reveal" style="--d:0">Team lead giao người và hạn</p><h2 class="h-m reveal" style="--d:1" style="font-size:76px">Việc cho team Valve</h2></div>
-        <div class="todo" id="todo">
+<section class="slide todo-slide" data-title="Việc cần làm">
+    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark.png" alt="Toàn Thắng"> 03 · Việc cần làm</div><div class="pg"><em>20</em> / 21</div></div>
+    <div class="todo-center">
+        <p class="kicker reveal" style="--d:0">Phần 3 · Việc cần làm</p>
+        <h2 class="todo-big reveal zoom" style="--d:1">To-do</h2>
+        <div class="todo-rule"></div>
+        <p class="lead reveal" style="--d:3">Team lead giao người và hạn ngay sau buổi họp</p>
+    </div>
+    <!-- Danh sách việc chi tiết: giữ trong template, không hiển thị. Muốn hiện lại thì đưa ra khỏi template. -->
+    <template id="todoList"><div class="todo" id="todo">
             <div class="tr th" style="--d:0"><span>#</span><span>Việc</span><span>Kết quả cần có</span><span>Người làm</span><span>Hạn</span></div>
             <div class="tr must" style="--d:1"><span class="no">1</span><span class="job">Thu serial number cho toàn bộ van<em>BẮT BUỘC</em></span><span class="out">381 van còn thiếu: 292 on/off, 82 điều khiển, 7 PSV (toàn bộ 92 van HPDQ)</span><span class="blank"></span><span class="blank"></span></div>
             <div class="tr must" style="--d:2"><span class="no">2</span><span class="job">Gom kết quả lần thử trước<em>BẮT BUỘC</em></span><span class="out">PSV: ngày thử, áp bật, đạt / không (32/33 PSV chưa có). Van khác: lần kiểm tra gần nhất</span><span class="blank"></span><span class="blank"></span></div>
@@ -675,15 +771,14 @@ body.editing [contenteditable="true"] { outline: 1px dashed rgba(0,60,162,.6); o
             <div class="tr" style="--d:6"><span class="no">6</span><span class="job">Duyệt checklist hiện trường và ngưỡng</span><span class="out">31 mục kiểm tra; ngưỡng chẩn đoán đang là “ngưỡng ví dụ”</span><span class="blank"></span><span class="blank"></span></div>
             <div class="tr" style="--d:7"><span class="no">7</span><span class="job">Chạy thử trên staging</span><span class="out">Mỗi người điền 1 phiếu thật trên điện thoại, gửi góp ý</span><span class="blank"></span><span class="blank"></span></div>
             <div class="tr" style="--d:8"><span class="no">8</span><span class="job">Chốt các điểm còn mở về chấm điểm</span><span class="out">10 câu hỏi trong tài liệu quy trình end-to-end</span><span class="blank"></span><span class="blank"></span></div>
-            </div>
-    </div>
+            </div></template>
 </section>
 
 <!-- ===================== 18 · KẾT ===================== -->
 <section class="slide end" data-title="Hỏi đáp">
     <img class="divider-bg" src="assets/rig-vungtau.jpg" alt="" style="filter:brightness(.35) grayscale(.4)">
     <div class="divider-shade"></div>
-    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark-white.png" alt="Toàn Thắng"> Hỏi đáp</div><div class="pg"><em>18</em> / 18</div></div>
+    <div class="chrome"><div class="who"><img class="tte" src="assets/tte-wordmark-white.png" alt="Toàn Thắng"> Hỏi đáp</div><div class="pg"><em>21</em> / 21</div></div>
     <h2 class="h-xl reveal" style="--d:0">Hỏi<span style="color:var(--accent-2)"> &amp; </span>đáp</h2>
     <div class="links">
         <div class="reveal" style="--d:2"><span>BẢN CHẠY THỬ</span>demo.pgthang1991.io.vn</div>

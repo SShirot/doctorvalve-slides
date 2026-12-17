@@ -912,8 +912,12 @@ class SlidePresentation {
    =========================================== */
 const editor = {
     isActive: false,
-    key: 'dv-launch-deck-edits',
+    /* v2: chữ đã sửa được lưu theo NỘI DUNG GỐC của từng ô (không theo thứ tự),
+       nên thêm / bớt slide không làm chữ đổ nhầm sang ô khác. */
+    key: 'dv-launch-deck-edits-v2',
+    originals: new Map(),
     targets() { return document.querySelectorAll('.slide h1, .slide h2, .slide h3, .slide p, .slide li, .slide td, .step span'); },
+    remember() { this.targets().forEach((el) => { if (!this.originals.has(el)) this.originals.set(el, el.innerHTML); }); },
     toggleEditMode() {
         this.isActive = !this.isActive;
         document.body.classList.toggle('editing', this.isActive);
@@ -921,11 +925,20 @@ const editor = {
         this.targets().forEach((el) => el.setAttribute('contenteditable', this.isActive ? 'true' : 'false'));
         if (!this.isActive) this.save();
     },
-    save() { localStorage.setItem(this.key, JSON.stringify([...this.targets()].map((el) => el.innerHTML))); },
+    save() {
+        const edits = {};
+        this.targets().forEach((el) => {
+            const orig = this.originals.get(el);
+            if (orig !== undefined && el.innerHTML !== orig) edits[orig] = el.innerHTML;
+        });
+        localStorage.setItem(this.key, JSON.stringify(edits));
+    },
     load() {
+        localStorage.removeItem('dv-launch-deck-edits'); /* bản lưu cũ theo thứ tự: bỏ */
+        this.remember();
         try {
-            const saved = JSON.parse(localStorage.getItem(this.key) || 'null');
-            if (saved) this.targets().forEach((el, i) => { if (saved[i] !== undefined) el.innerHTML = saved[i]; });
+            const edits = JSON.parse(localStorage.getItem(this.key) || '{}');
+            this.targets().forEach((el) => { const o = this.originals.get(el); if (o in edits) el.innerHTML = edits[o]; });
         } catch (e) { /* bỏ qua bản lưu hỏng */ }
     },
 };
